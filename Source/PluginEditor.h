@@ -32,13 +32,14 @@ private:
     Knob* compKnob = nullptr; Knob* outKnob = nullptr;
     std::array<Knob*, 3> driveKnobs {};
     std::array<Knob*, 4> toneKnobs {};
-    juce::ToggleButton charSwitch, boxSwitch;
+    std::array<Knob*, 3> octKnobs {}, susKnobs {};
+    juce::ToggleButton charSwitch, boxSwitch, octSwitch, susSwitch;
     std::vector<std::unique_ptr<ButtonAttachment>> buttonAttachments;
     juce::ComboBox presetBox;
     VuMeter vuGr { lnf, "GR" }, vuOutMeter { lnf, "L+R" };
 
-    juce::Rectangle<int> faceplate, presetArea, vuBezelGr, vuBezelOut, groupDrive, groupTone, pilotArea;
-    std::array<juce::Rectangle<int>, 2> switchLabels;
+    juce::Rectangle<int> faceplate, presetArea, vuBezelGr, vuBezelOut, groupDrive, groupTone, groupOct, groupSus, pilotArea;
+    std::array<juce::Rectangle<int>, 4> switchLabels;
     juce::Image tolexImage, faceplateImage;
 
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (BassAudioProcessorEditor)

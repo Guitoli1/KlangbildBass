@@ -39,6 +39,20 @@ juce::AudioProcessorValueTreeState::ParameterLayout BassAudioProcessor::createLa
     l.add (std::make_unique<APF> (juce::ParameterID { "treble", 1 }, u8 ("H\xc3\xb6hen"), juce::NormalisableRange<float> (-12.0f, 12.0f, 0.1f), 0.0f, decibels()));
     l.add (std::make_unique<juce::AudioParameterBool> (juce::ParameterID { "box", 1 }, "Box", false));
     l.add (std::make_unique<APF> (juce::ParameterID { "out", 1 }, "Ausgang", juce::NormalisableRange<float> (-18.0f, 18.0f, 0.1f), 0.0f, decibels()));
+
+    // Pedale vor dem Kanal
+    auto pct = [] { return Attr().withStringFromValueFunction ([] (float v, int) { return juce::String (juce::roundToInt (v)) + " %"; })
+                                 .withValueFromStringFunction ([] (const juce::String& s) { return s.getFloatValue(); }); };
+    l.add (std::make_unique<juce::AudioParameterBool> (juce::ParameterID { "oct_on", 1 }, "Octaver an", false));
+    l.add (std::make_unique<APF> (juce::ParameterID { "oct_sub", 1 }, "Octaver Oktave", juce::NormalisableRange<float> (0.0f, 100.0f, 0.1f), 60.0f, pct()));
+    l.add (std::make_unique<APF> (juce::ParameterID { "oct_dry", 1 }, "Octaver Direkt", juce::NormalisableRange<float> (0.0f, 100.0f, 0.1f), 100.0f, pct()));
+    l.add (std::make_unique<APF> (juce::ParameterID { "oct_tone", 1 }, "Octaver Ton", juce::NormalisableRange<float> (120.0f, 1200.0f, 1.0f, 0.5f), 400.0f,
+        Attr().withStringFromValueFunction ([] (float v, int) { return juce::String (juce::roundToInt (v)) + " Hz"; })
+              .withValueFromStringFunction ([] (const juce::String& s) { return s.getFloatValue(); })));
+    l.add (std::make_unique<juce::AudioParameterBool> (juce::ParameterID { "sus_on", 1 }, "Sustain an", false));
+    l.add (std::make_unique<APF> (juce::ParameterID { "sus_amt", 1 }, "Sustain", juce::NormalisableRange<float> (0.0f, 100.0f, 0.1f), 50.0f, pct()));
+    l.add (std::make_unique<APF> (juce::ParameterID { "sus_level", 1 }, "Sustain Pegel", juce::NormalisableRange<float> (-12.0f, 12.0f, 0.1f), 0.0f, decibels()));
+    l.add (std::make_unique<APF> (juce::ParameterID { "sus_blend", 1 }, "Sustain Blend", juce::NormalisableRange<float> (0.0f, 100.0f, 0.1f), 100.0f, pct()));
     return l;
 }
 
@@ -54,6 +68,12 @@ const std::vector<BassAudioProcessor::Preset>& BassAudioProcessor::presets()
         { "Rock \xe2\x80\x93 Plektrum",    { { "comp", 4.5f }, { "drive", 5.5f }, { "blend", 55 }, { "xover", 200 }, { "char", 0 }, { "bass", 2 },  { "mid", 3 },  { "midfreq", 2 }, { "treble", 2 },  { "box", 1 }, { "out", -3.0f } } },
         { "Modern \xe2\x80\x93 Knurren",   { { "comp", 5 }, { "drive", 7 }, { "blend", 60 }, { "xover", 250 }, { "char", 1 }, { "bass", 3 },  { "mid", -2 }, { "midfreq", 1 }, { "treble", 3 },  { "box", 0 }, { "out", 0 } } },
         { "Dub \xe2\x80\x93 Tiefbass",     { { "comp", 5 }, { "drive", 0 }, { "blend", 0 },  { "xover", 120 }, { "char", 0 }, { "bass", 6 },  { "mid", -3 }, { "midfreq", 2 }, { "treble", -9 }, { "box", 1 }, { "out", 2.0f } } },
+        { "Synth-Bass \xe2\x80\x93 Oktave", { { "comp", 4 }, { "drive", 2 }, { "blend", 40 }, { "xover", 160 }, { "char", 1 }, { "bass", 2 },  { "mid", -2 }, { "midfreq", 1 }, { "treble", -4 }, { "box", 0 }, { "out", -1.0f },
+                                          { "oct_on", 1 }, { "oct_sub", 80 }, { "oct_dry", 60 }, { "oct_tone", 350 }, { "sus_on", 1 }, { "sus_amt", 55 }, { "sus_level", 0 }, { "sus_blend", 100 } } },
+        { "Funk \xe2\x80\x93 Sustain & Oktave", { { "comp", 3 }, { "drive", 0 }, { "blend", 0 },  { "xover", 160 }, { "char", 0 }, { "bass", 3 },  { "mid", -3 }, { "midfreq", 1 }, { "treble", 3 },  { "box", 0 }, { "out", 0 },
+                                          { "oct_on", 1 }, { "oct_sub", 45 }, { "oct_dry", 100 }, { "oct_tone", 500 }, { "sus_on", 1 }, { "sus_amt", 40 }, { "sus_level", 0 }, { "sus_blend", 70 } } },
+        { "Soul \xe2\x80\x93 gleichm\xc3\xa4\xc3\x9fig", { { "comp", 2.5f }, { "drive", 1 }, { "blend", 30 }, { "xover", 150 }, { "char", 0 }, { "bass", 2 },  { "mid", 1 },  { "midfreq", 0 }, { "treble", -3 }, { "box", 1 }, { "out", 0 },
+                                          { "sus_on", 1 }, { "sus_amt", 45 }, { "sus_level", 0 }, { "sus_blend", 100 } } },
         { "Fingerstyle \xe2\x80\x93 natürlich", { { "comp", 3 }, { "drive", 1 }, { "blend", 25 }, { "xover", 160 }, { "char", 0 }, { "bass", 1 },  { "mid", 1 },  { "midfreq", 3 }, { "treble", 1 },  { "box", 0 }, { "out", -0.5f } } },
     };
     return p;
@@ -64,6 +84,10 @@ void BassAudioProcessor::setCurrentProgram (int index)
     if (! juce::isPositiveAndBelow (index, (int) presets().size()))
         return;
     currentProgram = index;
+    // Pedale zuerst auf Grundstellung, dann die Werte des Presets
+    for (auto* id : { "oct_on", "oct_sub", "oct_dry", "oct_tone", "sus_on", "sus_amt", "sus_level", "sus_blend" })
+        if (auto* param = apvts.getParameter (id))
+            param->setValueNotifyingHost (param->getDefaultValue());
     for (auto& [id, value] : presets()[(size_t) index].values)
         if (auto* param = apvts.getParameter (id))
             param->setValueNotifyingHost (param->convertTo0to1 (value));
@@ -86,6 +110,10 @@ BassAudioProcessor::BassAudioProcessor()
     pMid = apvts.getRawParameterValue ("mid");       pMidFreq = apvts.getRawParameterValue ("midfreq");
     pTreble = apvts.getRawParameterValue ("treble"); pBox = apvts.getRawParameterValue ("box");
     pOut = apvts.getRawParameterValue ("out");
+    pOctOn = apvts.getRawParameterValue ("oct_on");   pOctSub = apvts.getRawParameterValue ("oct_sub");
+    pOctDry = apvts.getRawParameterValue ("oct_dry"); pOctTone = apvts.getRawParameterValue ("oct_tone");
+    pSusOn = apvts.getRawParameterValue ("sus_on");   pSusAmt = apvts.getRawParameterValue ("sus_amt");
+    pSusLevel = apvts.getRawParameterValue ("sus_level"); pSusBlend = apvts.getRawParameterValue ("sus_blend");
 }
 
 bool BassAudioProcessor::isBusesLayoutSupported (const BusesLayout& layouts) const
@@ -99,6 +127,16 @@ void BassAudioProcessor::prepareToPlay (double sampleRate, int samplesPerBlock)
     sr = sampleRate;
     comp.prepare (sr);
     comp.setDetectorTime (0.012);
+    octaver.prepare (sr);
+    sustain.prepare (sr);
+    for (auto* s2 : { &smOctOn, &smOctSub, &smOctDry, &smSusOn, &smSusGain, &smSusBlend })
+        s2->reset (sr, 0.03);
+    smOctOn.setCurrentAndTargetValue (pOctOn->load() > 0.5f ? 1.0f : 0.0f);
+    smSusOn.setCurrentAndTargetValue (pSusOn->load() > 0.5f ? 1.0f : 0.0f);
+    smOctSub.setCurrentAndTargetValue (pOctSub->load() * 0.01f);
+    smOctDry.setCurrentAndTargetValue (pOctDry->load() * 0.01f);
+    smSusGain.setCurrentAndTargetValue (1.0f);
+    smSusBlend.setCurrentAndTargetValue (pSusBlend->load() * 0.01f);
     for (auto& d : dc) d.prepare (sr * 2.0);
     for (auto& x : xover) x.reset();
     for (auto& t : toneState) t.reset();
@@ -177,6 +215,47 @@ void BassAudioProcessor::processBlock (juce::AudioBuffer<float>& buffer, juce::M
     float* L = buffer.getWritePointer (0);
     float* R = numCh > 1 ? buffer.getWritePointer (1) : nullptr;
     float maxGr = 0;
+
+    // 0) Pedale: Octaver → Sustain (ausgeschaltet bitgenau unbeteiligt)
+    smOctOn.setTargetValue (pOctOn->load() > 0.5f ? 1.0f : 0.0f);
+    smSusOn.setTargetValue (pSusOn->load() > 0.5f ? 1.0f : 0.0f);
+    smOctSub.setTargetValue (pOctSub->load() * 0.01f);
+    smOctDry.setTargetValue (pOctDry->load() * 0.01f);
+    const float susAmt = pSusAmt->load() * 0.01f;
+    smSusGain.setTargetValue (juce::Decibels::decibelsToGain (pSusLevel->load() + bass::SustainPedal::makeupDb (susAmt)));
+    smSusBlend.setTargetValue (pSusBlend->load() * 0.01f);
+    octaver.setTone (pOctTone->load());
+    float susGrMax = 0;
+    if (smOctOn.isSmoothing() || smOctOn.getTargetValue() > 0.0f || smSusOn.isSmoothing() || smSusOn.getTargetValue() > 0.0f)
+    {
+        for (int i = 0; i < n; ++i)
+        {
+            float l = L[i], r = R ? R[i] : l;
+            // Octaver (Mono-Erkennung, Oktave auf beide Seiten)
+            const float oOn = smOctOn.getNextValue(), sub = smOctSub.getNextValue(), dryG = smOctDry.getNextValue();
+            if (oOn > 0.0f)
+            {
+                const float o = octaver.process (R ? 0.5f * (l + r) : l);
+                const float wl = l * dryG + o * sub, wr = r * dryG + o * sub;
+                l += (wl - l) * oOn;
+                r += (wr - r) * oOn;
+            }
+            // Sustain
+            const float sOn = smSusOn.getNextValue(), sg = smSusGain.getNextValue(), bl = smSusBlend.getNextValue();
+            if (sOn > 0.0f)
+            {
+                float gr = 0;
+                const float g = sustain.gain (juce::jmax (std::abs (l), std::abs (r)), susAmt, gr) * sg;
+                susGrMax = juce::jmax (susGrMax, gr);
+                const float wl = l + (l * g - l) * bl, wr = r + (r * g - r) * bl;
+                l += (wl - l) * sOn;
+                r += (wr - r) * sOn;
+            }
+            L[i] = l;
+            if (R) R[i] = r;
+        }
+    }
+    susGrDb.store (susGrMax);
 
     // 1) Kompressor (gekoppelt) und Frequenzweiche
     for (int i = 0; i < n; ++i)

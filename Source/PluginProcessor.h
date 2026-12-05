@@ -38,7 +38,7 @@ public:
     void setStateInformation (const void* data, int sizeInBytes) override;
 
     juce::AudioProcessorValueTreeState apvts;
-    std::atomic<float> grDb { 0 };
+    std::atomic<float> grDb { 0 }, susGrDb { 0 };
     std::atomic<float> vuOut { 0 }, peakOut { 0 };
 
 private:
@@ -61,6 +61,12 @@ private:
     std::atomic<float>* pXover = nullptr; std::atomic<float>* pChar = nullptr;
     std::atomic<float>* pBass = nullptr;  std::atomic<float>* pMid = nullptr;   std::atomic<float>* pMidFreq = nullptr;
     std::atomic<float>* pTreble = nullptr; std::atomic<float>* pBox = nullptr;  std::atomic<float>* pOut = nullptr;
+
+    bass::Octaver octaver;
+    bass::SustainPedal sustain;
+    std::atomic<float>* pOctOn = nullptr; std::atomic<float>* pOctSub = nullptr; std::atomic<float>* pOctDry = nullptr; std::atomic<float>* pOctTone = nullptr;
+    std::atomic<float>* pSusOn = nullptr; std::atomic<float>* pSusAmt = nullptr; std::atomic<float>* pSusLevel = nullptr; std::atomic<float>* pSusBlend = nullptr;
+    juce::SmoothedValue<float> smOctOn, smOctSub, smOctDry, smSusOn, smSusGain, smSusBlend;
 
     std::array<float, 9> lastFilterParams {};
     juce::SmoothedValue<float> smDriveGain, smBlend, smMakeup, smOut, smComp;

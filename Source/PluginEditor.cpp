@@ -17,9 +17,15 @@ BassAudioProcessorEditor::BassAudioProcessorEditor (BassAudioProcessor& p)
                    &addKnob ("midfreq", "FREQUENZ", false), &addKnob ("treble", u8 ("H\xc3\x96HEN"), false) };
     toneKnobs[2]->slider.getProperties().set ("stepLabels", "250|500|800|1,5k|3k");
     driveKnobs[2]->slider.getProperties().set ("stepLabels", "80|110|180|280|400");
+    octKnobs = { &addKnob ("oct_sub", "OKTAVE", false), &addKnob ("oct_dry", "DIREKT", false), &addKnob ("oct_tone", "TON", false) };
+    susKnobs = { &addKnob ("sus_amt", "SUSTAIN", false), &addKnob ("sus_level", "PEGEL", false), &addKnob ("sus_blend", "BLEND", false) };
+    octKnobs[2]->slider.getProperties().set ("stepLabels", "DUNKEL||||HELL");
+    susKnobs[1]->slider.getProperties().set ("stepLabels", u8 ("\xe2\x88\x92" "12|\xe2\x88\x92" "6|0|+6|+12"));
 
     setupSwitch (charSwitch, "char", "TRANSISTOR", u8 ("R\xc3\x96HRE"), lampAmber);
     setupSwitch (boxSwitch,  "box",  "BOX", "DI", lampRed);
+    setupSwitch (octSwitch,  "oct_on", "AN", "AUS", lampRed);
+    setupSwitch (susSwitch,  "sus_on", "AN", "AUS", lampRed);
 
     presetBox.getProperties().set ("plate", true);
     for (int i = 0; i < proc.getNumPrograms(); ++i)
@@ -32,7 +38,7 @@ BassAudioProcessorEditor::BassAudioProcessorEditor (BassAudioProcessor& p)
     addAndMakeVisible (vuGr);
     addAndMakeVisible (vuOutMeter);
 
-    setSize (1180, 780);
+    setSize (1180, 935);
     startTimerHz (60);
 }
 
@@ -168,7 +174,7 @@ void BassAudioProcessorEditor::paint (juce::Graphics& g)
     g.drawText ("BASS", juce::Rectangle<float> (logoArea.getX() + sw + 14.0f, logoArea.getY() + 30.0f, 140.0f, 40.0f), juce::Justification::centredLeft);
     g.setColour (logo.withAlpha (0.55f));
     g.setFont (lnf.labelFont (12.0f, 0.3f));
-    g.drawText (u8 ("BASS-KANALZUG \xc2\xb7 KOMPRESSOR \xc2\xb7 ZERRE \xc2\xb7 KLANG \xc2\xb7 BOX"),
+    g.drawText (u8 ("BASS-KANALZUG \xc2\xb7 OCTAVER \xc2\xb7 SUSTAIN \xc2\xb7 KOMPRESSOR \xc2\xb7 ZERRE \xc2\xb7 KLANG \xc2\xb7 BOX"),
                 juce::Rectangle<float> (44.0f, 90.0f, 600.0f, 16.0f), juce::Justification::centredLeft);
 
     const auto pa = presetArea.toFloat();
@@ -179,7 +185,7 @@ void BassAudioProcessorEditor::paint (juce::Graphics& g)
     // Signalweg rechts oben
     g.setColour (logo.withAlpha (0.45f));
     g.setFont (lnf.labelFont (11.0f, 0.25f));
-    g.drawText (u8 ("KOMPRESSOR \xe2\x86\x92 WEICHE \xe2\x86\x92 ZERRE (NUR MITTEN) \xe2\x86\x92 KLANG \xe2\x86\x92 BOX"),
+    g.drawText (u8 ("OCTAVER \xe2\x86\x92 SUSTAIN \xe2\x86\x92 KOMPRESSOR \xe2\x86\x92 WEICHE \xe2\x86\x92 ZERRE (NUR MITTEN) \xe2\x86\x92 KLANG \xe2\x86\x92 BOX"),
                 juce::Rectangle<float> ((float) getWidth() - 640.0f, 140.0f, 600.0f, 16.0f), juce::Justification::centredRight);
 
     // Frontplatte
@@ -209,6 +215,8 @@ void BassAudioProcessorEditor::paint (juce::Graphics& g)
 
     drawGroup (g, groupDrive, u8 ("ZERRE \xc2\xb7 NUR AUF DEN MITTEN"));
     drawGroup (g, groupTone, "KLANG");
+    drawGroup (g, groupOct, u8 ("PEDAL \xc2\xb7 OCTAVER"));
+    drawGroup (g, groupSus, u8 ("PEDAL \xc2\xb7 SUSTAIN"));
 
     for (auto& k : knobs)
     {
@@ -217,8 +225,8 @@ void BassAudioProcessorEditor::paint (juce::Graphics& g)
                       lnf.labelFont (k->big ? 18.0f : 13.0f, k->big ? 0.2f : 0.14f), juce::Justification::centred);
     }
 
-    const juce::String names[] = { "CHARAKTER", "BOX-SIMULATION" };
-    for (size_t i = 0; i < 2; ++i)
+    const juce::String names[] = { "CHARAKTER", "BOX-SIMULATION", "FUSSSCHALTER", "FUSSSCHALTER" };
+    for (size_t i = 0; i < 4; ++i)
         drawEngraved (g, names[i], switchLabels[i].toFloat(), lnf.labelFont (12.0f, 0.14f), juce::Justification::centredLeft);
 
     // Betriebslampe und Typenschild
@@ -250,8 +258,8 @@ void BassAudioProcessorEditor::resized()
     vuGr.setBounds (vuBezelGr.reduced (10));
     vuOutMeter.setBounds (vuBezelOut.reduced (10));
 
-    // untere Reihe: Gruppen Zerre und Klang
-    const int gy = in.getY() + 258, gh = in.getBottom() - gy;
+    // mittlere Reihe: Gruppen Zerre und Klang
+    const int gy = in.getY() + 258, gh = 236;
     groupDrive = { in.getX(), gy, 470, gh };
     groupTone  = { groupDrive.getRight() + 18, gy, in.getRight() - groupDrive.getRight() - 18, gh };
 
@@ -273,6 +281,27 @@ void BassAudioProcessorEditor::resized()
     switchLabels[1] = { groupTone.getX() + 24, swY, 200, 16 };
     boxSwitch.setBounds (groupTone.getX() + 24, swY + 20, 150, 40);
     pilotArea = { groupTone.getRight() - 300, swY + 14, 280, 40 };
+
+    // untere Reihe: Pedale vor dem Kanal (Octaver → Sustain)
+    const int py = gy + gh + 26, ph = in.getBottom() - py;
+    const int pw = (in.getWidth() - 18) / 2;
+    groupOct = { in.getX(), py, pw, ph };
+    groupSus = { groupOct.getRight() + 18, py, in.getRight() - groupOct.getRight() - 18, ph };
+    std::array<Knob*, 3>* rows[] = { &octKnobs, &susKnobs };
+    juce::ToggleButton* sws[] = { &octSwitch, &susSwitch };
+    juce::Rectangle<int> groups[] = { groupOct, groupSus };
+    for (int gIdx = 0; gIdx < 2; ++gIdx)
+    {
+        const auto gr = groups[gIdx];
+        const int knobW = gr.getWidth() - 170;
+        for (int i = 0; i < 3; ++i)
+        {
+            const int cx = gr.getX() + 10 + knobW * (2 * i + 1) / 6;
+            (*rows[gIdx])[(size_t) i]->slider.setBounds (cx - kw / 2, py + 26, kw, kh);
+        }
+        switchLabels[(size_t) (2 + gIdx)] = { gr.getRight() - 160, py + 44, 150, 16 };
+        sws[gIdx]->setBounds (gr.getRight() - 160, py + 64, 150, 40);
+    }
 
     renderTextures();
 }

@@ -2,11 +2,13 @@
 
 Bass-Kanalzug im Klangbild-Vintage-Look – AU, VST3 und Standalone für macOS (Logic Pro).
 
+![Klangbild Bass](docs/screenshot.png)
+
 ## Signalweg
 
 ```
-KOMPRESSOR → WEICHE ─┬─ Tiefen (sauber) ─────────────┬→ KLANG → BOX → AUSGANG
-                     └─ Mitten/Höhen → ZERRE (Mix) ──┘
+OCTAVER → SUSTAIN → KOMPRESSOR → WEICHE ─┬─ Tiefen (sauber) ─────────────┬→ KLANG → BOX → AUSGANG
+                                         └─ Mitten/Höhen → ZERRE (Mix) ──┘
 ```
 
 Die Frequenzweiche trennt den Bass: Unterhalb der **Weiche** (80–400 Hz) bleibt das Fundament
@@ -24,6 +26,17 @@ im Mix durch, ohne dass der Tiefbass matschig wird.
 | **Box-Simulation** | DI (direkt) oder Bassbox: Tiefbass-Bauch, Mitten-Senke, früher Höhenabfall |
 | **Ausgang** | Ausgangspegel |
 
+### Pedale vor dem Kanal (neu)
+
+| Pedal | Regler |
+|---|---|
+| **Octaver** | **Oktave** (Anteil der tiefen Oktave) · **Direkt** (Originalton) · **Ton** (dunkel ↔ hell) · Fußschalter |
+| **Sustain** | **Sustain** (Verdichtung, wie Klangbild Sustain „Weich“) · **Pegel** · **Blend** (Parallelkompression) · Fußschalter |
+
+Der Octaver arbeitet analog nach dem Flip-Flop-Prinzip (wie die klassischen Oktav-Pedale): Er folgt
+einstimmigem Spiel ohne Latenz und klingt am besten auf den tiefen Saiten. Ausgeschaltet sind beide
+Pedale völlig unbeteiligt; alte Songs klingen unverändert.
+
 Zwei VU-Meter zeigen die Pegelreduktion des Kompressors und den Ausgangspegel.
 
 ## Presets
@@ -38,6 +51,9 @@ Zwei VU-Meter zeigen die Pegelreduktion des Kompressors und den Ausgangspegel.
 | Rock – Plektrum | Bissig und präsent für Plektrum-Spiel |
 | Modern – Knurren | Transistor-Zerre ab 250 Hz, sauberer Tiefbass |
 | Dub – Tiefbass | Viel Fundament, Höhen stark gedämpft |
+| Synth-Bass – Oktave | Octaver kräftig, Sustain, Transistor-Zerre – Synth-Bass-Charakter |
+| Funk – Sustain & Oktave | Oktave dezent dazu, Sustain mit Blend, ausgehöhlte Mitten |
+| Soul – gleichmäßig | Sustain-Pedal für gleichmäßige Lines, warm mit Box |
 | Fingerstyle – natürlich | Dezent, natürlicher Fingeranschlag |
 
 Alle Presets sind auf etwa gleiche Lautstärke eingepegelt.
