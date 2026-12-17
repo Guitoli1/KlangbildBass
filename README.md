@@ -39,6 +39,12 @@ Pedale völlig unbeteiligt; alte Songs klingen unverändert.
 
 Zwei VU-Meter zeigen die Pegelreduktion des Kompressors und den Ausgangspegel.
 
+**Stimmgerät:** Knopf **STIMMGERÄT** neben dem Programm-Menü – ein Zeigerinstrument legt sich über die Frontplatte
+und misst den Eingang (bis hinunter zum tiefen H des Fünfsaiters, 31 Hz). *STUMM/DURCH* bestimmt, ob man beim
+Stimmen etwas hört; Kammerton 430 – 450 Hz.
+
+![Stimmgerät im Klangbild Bass](docs/stimmgeraet.png)
+
 ## Presets
 
 | Preset | Gedacht für |

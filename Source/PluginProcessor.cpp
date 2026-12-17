@@ -129,6 +129,7 @@ void BassAudioProcessor::prepareToPlay (double sampleRate, int samplesPerBlock)
     comp.setDetectorTime (0.012);
     octaver.prepare (sr);
     sustain.prepare (sr);
+    tunerTap.prepare (sr);
     for (auto* s2 : { &smOctOn, &smOctSub, &smOctDry, &smSusOn, &smSusGain, &smSusBlend })
         s2->reset (sr, 0.03);
     smOctOn.setCurrentAndTargetValue (pOctOn->load() > 0.5f ? 1.0f : 0.0f);
@@ -214,6 +215,7 @@ void BassAudioProcessor::processBlock (juce::AudioBuffer<float>& buffer, juce::M
 
     float* L = buffer.getWritePointer (0);
     float* R = numCh > 1 ? buffer.getWritePointer (1) : nullptr;
+    tunerTap.feed (L, R, n);
     float maxGr = 0;
 
     // 0) Pedale: Octaver → Sustain (ausgeschaltet bitgenau unbeteiligt)
@@ -320,6 +322,7 @@ void BassAudioProcessor::processBlock (juce::AudioBuffer<float>& buffer, juce::M
         pk = juce::jmax (pk, o);
     }
 
+    tunerTap.applyMute (L, R, n);
     grDb.store (maxGr);
     vuOut.store (vuState);
     peakOut.store (juce::jmax (pk, peakOut.load()));
@@ -330,7 +333,10 @@ void BassAudioProcessor::getStateInformation (juce::MemoryBlock& destData)
     auto state = apvts.copyState();
     state.setProperty ("program", currentProgram, nullptr);
     if (auto xml = state.createXml())
+    {
+        tunerTap.save (*xml);
         copyXmlToBinary (*xml, destData);
+    }
 }
 
 void BassAudioProcessor::setStateInformation (const void* data, int sizeInBytes)
@@ -338,6 +344,7 @@ void BassAudioProcessor::setStateInformation (const void* data, int sizeInBytes)
     auto xml = getXmlFromBinary (data, sizeInBytes);
     if (xml == nullptr || ! xml->hasTagName (apvts.state.getType()))
         return;
+    tunerTap.load (*xml);
     auto tree = juce::ValueTree::fromXml (*xml);
     currentProgram = juce::jlimit (0, getNumPrograms() - 1, (int) tree.getProperty ("program", 0));
     apvts.replaceState (tree);

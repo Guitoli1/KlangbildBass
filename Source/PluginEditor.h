@@ -3,6 +3,7 @@
 #include <juce_audio_processors/juce_audio_processors.h>
 #include "PluginProcessor.h"
 #include "VintageUI.h"
+#include "TunerPanel.h"
 
 class BassAudioProcessorEditor : public juce::AudioProcessorEditor, private juce::Timer
 {
@@ -36,6 +37,9 @@ private:
     juce::ToggleButton charSwitch, boxSwitch, octSwitch, susSwitch;
     std::vector<std::unique_ptr<ButtonAttachment>> buttonAttachments;
     juce::ComboBox presetBox;
+    juce::TextButton tunerButton;
+    std::unique_ptr<tuner::Panel> tunerPanel;
+    void showTuner (bool);
     VuMeter vuGr { lnf, "GR" }, vuOutMeter { lnf, "L+R" };
 
     juce::Rectangle<int> faceplate, presetArea, vuBezelGr, vuBezelOut, groupDrive, groupTone, groupOct, groupSus, pilotArea;

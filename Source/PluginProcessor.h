@@ -1,6 +1,7 @@
 #pragma once
 
 #include <juce_audio_processors/juce_audio_processors.h>
+#include "TunerPanel.h"
 #include <juce_dsp/juce_dsp.h>
 #include "BassDsp.h"
 
@@ -40,6 +41,7 @@ public:
     juce::AudioProcessorValueTreeState apvts;
     std::atomic<float> grDb { 0 }, susGrDb { 0 };
     std::atomic<float> vuOut { 0 }, peakOut { 0 };
+    tuner::Tap tunerTap;     // eingebautes Stimmgerät (misst den Eingang)
 
 private:
     static juce::AudioProcessorValueTreeState::ParameterLayout createLayout();

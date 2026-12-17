@@ -34,6 +34,15 @@ BassAudioProcessorEditor::BassAudioProcessorEditor (BassAudioProcessor& p)
     presetBox.onChange = [this] { proc.setCurrentProgram (presetBox.getSelectedId() - 1); };
     addAndMakeVisible (presetBox);
 
+    tunerButton.setButtonText (u8 ("STIMMGER\xc3\x84T"));
+    tunerButton.setClickingTogglesState (true);
+    tunerButton.setColour (juce::TextButton::buttonOnColourId, gold);
+    tunerButton.onClick = [this] { showTuner (tunerButton.getToggleState()); };
+    addAndMakeVisible (tunerButton);
+    tunerPanel = std::make_unique<tuner::Panel> (lnf, proc.tunerTap);
+    tunerPanel->onClose = [this] { showTuner (false); };
+    addChildComponent (*tunerPanel);
+
     vuGr.setRestAtZeroVu (true);
     addAndMakeVisible (vuGr);
     addAndMakeVisible (vuOutMeter);
@@ -45,6 +54,7 @@ BassAudioProcessorEditor::BassAudioProcessorEditor (BassAudioProcessor& p)
 BassAudioProcessorEditor::~BassAudioProcessorEditor()
 {
     stopTimer();
+    tunerPanel.reset();
     setLookAndFeel (nullptr);
 }
 
@@ -241,10 +251,18 @@ void BassAudioProcessorEditor::paint (juce::Graphics& g)
     g.drawText ("MODELL KB-410", tag, juce::Justification::centred);
 }
 
+void BassAudioProcessorEditor::showTuner (bool on)
+{
+    tunerButton.setToggleState (on, juce::dontSendNotification);
+    tunerPanel->setVisible (on);
+    if (on) tunerPanel->toFront (false);
+}
+
 void BassAudioProcessorEditor::resized()
 {
     presetArea = { 44, 128, 300, 32 };
     presetBox.setBounds (presetArea);
+    tunerButton.setBounds (presetArea.getRight() + 24, 128, 170, 32);
 
     faceplate = { 24, 178, getWidth() - 48, getHeight() - 202 };
     const auto in = faceplate.reduced (30, 20);
@@ -302,6 +320,7 @@ void BassAudioProcessorEditor::resized()
         switchLabels[(size_t) (2 + gIdx)] = { gr.getRight() - 160, py + 44, 150, 16 };
         sws[gIdx]->setBounds (gr.getRight() - 160, py + 64, 150, 40);
     }
+    tunerPanel->setBounds (faceplate);
 
     renderTextures();
 }
